@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dokter Panel - Apotek Rifqi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body>
+<div class="main-wrapper-rifqi">
+    <nav class="sidebar-rifqi" style="background: #145a32;"> <div class="sidebar-header-rifqi">DOKTER PANEL</div>
+        <div class="user-box-rifqi">
+            <img src="https://ui-avatars.com/api/?name=Dr+{{ session['nama_user_rifqi'] }}&background=2ecc71&color=fff" alt="Dokter">
+            <p>Dr. {{ session['nama_user_rifqi'] }}</p>
+        </div>
+        <div class="sidebar-menu-rifqi">
+            <a href="/dokter" class="menu-link-rifqi active">Beranda</a>
+            <a href="/dokter/buat_resep" class="menu-link-rifqi">Input Resep Baru</a>
+            <a href="/dokter/riwayat" class="menu-link-rifqi">Riwayat Resep</a>
+            <a href="/logout" class="menu-link-rifqi" style="margin-top: 50px; color: #ff4d4d;">Logout</a>
+        </div>
+    </nav>
+
+    <main class="content-area-rifqi">
+        <header class="top-bar-rifqi" style="background: #2ecc71; color: white;">
+            <div>Selamat Bertugas, Dok!</div>
+        </header>
+        <section class="stats-grid-rifqi">
+            <div class="stat-item-rifqi">
+                <h3>{{ total_resep_hari_ini }}</h3>
+                <p>Resep Dibuat Hari Ini</p>
+            </div>
+            <div class="stat-item-rifqi">
+                <h3>{{ total_pasien }}</h3>
+                <p>Pasien Terdaftar</p>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

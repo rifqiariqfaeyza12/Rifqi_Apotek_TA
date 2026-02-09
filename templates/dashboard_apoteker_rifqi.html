@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Apoteker Panel - Apotek Rifqi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body>
+<div class="main-wrapper-rifqi">
+    <nav class="sidebar-rifqi" style="background: #7d3c98;"> <div class="sidebar-header-rifqi">APOTEKER AREA</div>
+        <div class="user-box-rifqi">
+            <img src="https://ui-avatars.com/api/?name=Apoteker+{{ session['nama_user_rifqi'] }}&background=fbc02d&color=1d2671" alt="Apoteker">
+            <p>Apt. {{ session['nama_user_rifqi'] }}</p>
+        </div>
+        <div class="sidebar-menu-rifqi">
+            <a href="/apoteker" class="menu-link-rifqi active">Stok Obat</a>
+            <a href="/apoteker/validasi" class="menu-link-rifqi">Validasi Resep</a>
+            <a href="/apoteker/transaksi" class="menu-link-rifqi">Data Transaksi</a>
+            <a href="/logout" class="menu-link-rifqi" style="margin-top: 50px; color: #ff4d4d;">Logout</a>
+        </div>
+    </nav>
+
+    <main class="content-area-rifqi">
+        <header class="top-bar-rifqi" style="background: #bb8fce;">
+            <div>Manajemen Stok & Penjualan</div>
+        </header>
+        <section class="stats-grid-rifqi">
+            <div class="stat-item-rifqi">
+                <h3>{{ stok_kritis }}</h3>
+                <p>Obat Hampir Habis</p>
+            </div>
+            <div class="stat-item-rifqi">
+                <h3>{{ resep_pending }}</h3>
+                <p>Resep Belum Divalidasi</p>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

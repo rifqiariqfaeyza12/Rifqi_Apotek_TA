@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Saya - Apotek Rifqi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body class="auth-bg-rifqi">
+    <div class="card-rifqi">
+        <div class="profile-header-rifqi">
+            <div class="avatar-rifqi">RF</div>
+            <h2 style="color: #1d2671;">{{ user_data[1] }}</h2>
+        </div>
+
+        <div class="info-row-rifqi">
+            <label>ID User</label>
+            <span>#{{ user_data[0] }}</span>
+        </div>
+        <div class="info-row-rifqi">
+            <label>Email</label>
+            <span>{{ user_data[2] }}</span>
+        </div>
+        <div class="info-row-rifqi">
+            <label>Status</label>
+            <span style="color: green;">● Aktif</span>
+        </div>
+
+        <a href="/logout" class="btn-rifqi" style="display:block; text-decoration:none; margin-top:20px; background:#e74c3c;">Logout</a>
+        <a href="/customer" class="btn-rifqi" style="display:block; text-decoration:none; margin-top:20px; background:#5c35db;">Kembali</a>
+    </div>
+</body>
+</html>

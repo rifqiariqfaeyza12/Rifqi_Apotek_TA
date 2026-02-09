@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Keranjang Belanja - Apotek Rifqi</title>
+    <style>
+        :root { --blue: #1a237e; --gold: #ffc107; --light: #f4f7f6; }
+        body { font: 14px 'Segoe UI', sans-serif; background: var(--light); padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: var(--blue); color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        .checkout-box { margin-top: 30px; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #ddd; }
+        .form-g { margin-bottom: 15px; }
+        .form-g label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-g textarea, .form-g select { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+        .btn-checkout { background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🛒 Keranjang Belanja Anda</h2>
+        <a href="/kosongkan_keranjang" class="btn btn-outline-danger btn-sm" onclick="return confirm('Kosongkan semua keranjang?')">🗑️ Kosongkan Keranjang</a>
+        <table>
+            <thead><tr><th>Nama Obat</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item[1] }}</td>
+                    <td>Rp{{ "{:,.0f}".format(item[2]) }}</td>
+                    <td>{{ item[3] }}</td>
+                    <td>Rp{{ "{:,.0f}".format(item[4]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="text-align: right; font-size: 20px; font-weight: bold; margin-top: 15px; color: var(--blue);">
+            Total: Rp{{ "{:,.0f}".format(total) }}
+        </div>
+
+        {% if items %}
+        <div class="checkout-box">
+            <h3>Lengkapi Data Pembayaran</h3>
+            <form action="/proses_checkout" method="POST">
+                <div class="form-g"><label>Alamat Pengiriman:</label><textarea name="alamat" placeholder="Alamat lengkap tujuan..." required></textarea></div>
+                <div class="form-g"><label>Metode Pembayaran:</label>
+                    <select name="metode_bayar" required>
+                        <option value="COD">COD (Bayar di Tempat)</option>
+                        <option value="Transfer">Transfer Bank</option>
+                    </select>
+                </div>
+            </form>
+            <form action="{{ url_for('checkout_keranjang') }}" method="POST">
+                <div class="text-end mt-4">
+                    <h3>Total: Rp{{ "{:,.0f}".format(total) }}</h3>
+                    <a href="/obat_customer" class="btn btn-secondary">Tambah Obat Lagi</a>
+                    
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-shopping-cart"></i> Checkout Sekarang
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: gray;">Keranjang Anda masih kosong.</p>
+        {% endif %}
+        <a href="/obat_customer" style="display:block; text-align:center; margin-top:15px; color:var(--blue); text-decoration:none;">⬅ Kembali Belanja</a>
+    </div>
+</body>
+</html>

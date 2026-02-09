@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Apotek Rifqi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .sidebar { height: 100vh; background: #1a237e; color: white; position: fixed; width: 250px; }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .nav-link { color: rgba(255,255,255,0.8); }
+        .nav-link:hover, .nav-link.active { background: #ffc107; color: #1a237e; border-radius: 5px; }
+        .profile-img { width: 80px; height: 80px; object-fit: cover; border: 3px solid #ffc107; transition: 0.3s; }
+        .profile-img:hover { transform: scale(1.1); }
+        .card-stat { border: none; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar d-flex flex-column p-3">
+    <div class="text-center mb-4">
+        <a href="{{ url_for('profil') }}" title="Lihat Profil">
+            <img src="{{ url_for('static', filename='img/user.png') }}" class="rounded-circle profile-img mb-2" alt="Profil">
+        </a>
+        <h6 class="mb-0">{{ session['nama_user_rifqi'] }}</h6>
+        <small class="badge bg-warning text-dark">Customer</small>
+    </div>
+    <hr>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="/customer" class="nav-link active mb-2"><i class="fas fa-home me-2"></i> Dashboard</a>
+        </li>
+        <li>
+            <a href="/keranjang" class="nav-link mb-2"><i class="fas fa-shopping-cart me-2"></i> Keranjang ({{ total_keranjang }})</a>
+        </li>
+        <li>
+            <a href="/customer/resep" class="nav-link mb-2"><i class="fas fa-file-prescription me-2"></i> Resep Saya</a>
+        </li>
+        <li>
+            <a href="/logout" class="nav-link text-danger"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+        </li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center">
+        <h4 class="mb-0 text-dark fw-bold">Selamat Datang, {{ session['nama_user_rifqi'] }}</h4>
+        <i class="fas fa-capsules fa-2x text-warning"></i>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-stat p-3 text-center">
+                <p class="text-muted mb-1">Obat Tersedia</p>
+                <h2 class="fw-bold text-primary">{{ data_obat|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat p-3 text-center">
+                <p class="text-muted mb-1">Isi Keranjang</p>
+                <h2 class="fw-bold text-success">{{ total_keranjang }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat p-3 text-center">
+                <p class="text-muted mb-1">Transaksi Saya</p>
+                <h2 class="fw-bold text-warning">{{ total_transaksi }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i> Daftar Obat Tersedia</h5>
+        </div>
+        <div class="table-responsive p-3">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nama Obat</th>
+                        <th>Stok</th>
+                        <th>Harga</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obat in data_obat %}
+                    <tr>
+                        <td><strong>{{ obat[1] }}</strong><br><small class="text-muted">{{ obat[2] }}</small></td>
+                        <td>{{ obat[3] }} unit</td>
+                        <td class="text-primary fw-bold">Rp{{ "{:,.0f}".format(obat[4]) }}</td>
+                        <td class="text-center">
+                            <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalBeli{{ obat[0] }}">Pesan</button>
+                            <form action="/tambah_keranjang" method="POST" class="d-inline">
+                                <input type="hidden" name="id_obat" value="{{ obat[0] }}">
+                                <button type="submit" class="btn btn-warning btn-sm"><i class="fas fa-cart-plus"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="modalBeli{{ obat[0] }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <form action="/proses_beli" method="POST" class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Beli {{ obat[1] }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="id_obat" value="{{ obat[0] }}">
+                                    <div class="mb-3">
+                                        <label>Jumlah Beli</label>
+                                        <input type="number" name="jumlah" class="form-control" min="1" max="{{ obat[3] }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label>Alamat Pengiriman</label>
+                                        <textarea name="alamat" class="form-control" rows="3" required></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label>Metode Bayar</label>
+                                        <select name="metode_bayar" class="form-select">
+                                            <option value="Transfer Bank">Transfer Bank</option>
+                                            <option value="COD">Bayar di Tempat (COD)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary w-100">Konfirmasi Pembelian</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

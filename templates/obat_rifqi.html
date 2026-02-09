@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Obat - Rifqi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body style="display: block;">
+    <div class="navbar-rifqi">
+        <a href="/admin" class="btn btn-sm btn-outline-light">Kembali</a>
+    </div>
+    <div class="search-container-rifqi" style="margin-bottom: 20px; display: flex; justify-content: flex-end;">
+        <form action="/obat" method="GET" style="display: flex; gap: 5px;">
+            <input type="text" name="search" placeholder="Cari nama atau jenis obat..." 
+                   style="padding: 10px; border-radius: 5px; border: 1px solid #ddd; width: 250px;">
+            <button type="submit" class="btn-tambah-rifqi" style="background: #3498db;">Cari</button>
+            <a href="/obat" class="btn-tambah-rifqi" style="background: #95a5a6; text-decoration: none; padding: 10px 15px;">Reset</a>
+        </form>
+    </div>
+    <div class="form-tambah-obat-rifqi">
+        <form action="/obat/tambah" method="POST" style="display: flex; gap: 10px; width: 100%;">
+            <input type="text" name="nama" placeholder="Nama Obat" required style="flex: 2;">
+            
+            <select name="jenis" required>
+                <option value="" disabled selected>Pilih Jenis</option>
+                <option value="Tablet">Tablet</option>
+                <option value="Sirup">Sirup</option>
+                <option value="Kapsul">Kapsul</option>
+                <option value="Salep">Salep</option>
+            </select>
+    
+            <input type="number" name="stok" placeholder="Stok" required style="flex: 1;">
+            <input type="number" name="harga" placeholder="Harga" required style="flex: 1;">
+            
+            <button type="submit" class="btn-tambah-rifqi">Tambah Obat</button>
+        </form>
+    </div>
+    <a href="/admin">Kembali</a>
+        <table class="table-rifqi mt-4">
+            <thead>
+                <tr>
+                    <th>Nama</th><th>Jenis</th><th>Stok</th><th>Harga</th><th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in data %}
+                <tr>
+                    <td><b>{{ o[1] }}</b></td>
+                    <td>{{ o[2] }}</td>
+                    <td>{{ o[3] }} Stock</td>
+                    <td>Rp {{ "{:,.0f}".format(o[4]) }}</td>
+                    <td><a href="/obat/hapus/{{ o[0] }}" class="btn btn-sm btn-danger">Hapus</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rating Aplikasi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body>
+
+<div class="card-rifqi">
+    <h2 class="login-title-rifqi">Beri Rating Aplikasi</h2>
+
+    <form method="post">
+        <select class="input-rifqi" name="rating_rifqi">
+            <option value="1">⭐</option>
+            <option value="2">⭐⭐</option>
+            <option value="3">⭐⭐⭐</option>
+            <option value="4">⭐⭐⭐⭐</option>
+            <option value="5">⭐⭐⭐⭐⭐</option>
+        </select>
+
+        <textarea class="input-rifqi" name="komentar_rifqi" placeholder="Komentar"></textarea>
+
+        <button class="btn-rifqi">Kirim Rating</button>
+    </form>
+</div>
+
+</body>
+</html>

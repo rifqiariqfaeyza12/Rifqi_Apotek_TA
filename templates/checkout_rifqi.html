@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - Apotek Rifqi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body>
+    <form action="/proses_checkout" method="POST" class="form-checkout-rifqi">
+        <div class="form-group">
+            <label>Alamat Pengiriman Lengkap:</label>
+            <textarea name="alamat" required placeholder="Masukkan alamat lengkap pengiriman..."></textarea>
+        </div>
+    
+        <div class="form-group">
+            <label>Metode Pembayaran:</label>
+            <select name="metode_bayar" required>
+                <option value="" disabled selected>-- Pilih Pembayaran --</option>
+                <option value="Transfer Bank">Transfer Bank (BCA/Mandiri)</option>
+                <option value="E-Wallet">E-Wallet (Dana/OVO/GoPay)</option>
+                <option value="COD">Bayar di Tempat (COD)</option>
+            </select>
+        </div>
+    
+        <button type="submit" class="btn-tambah-rifqi">Konfirmasi Pesanan</button>
+    </form>
+</body>
+</html>

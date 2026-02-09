@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - Apotek Rifqi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body>
+<div class="main-wrapper-rifqi">
+    <nav class="sidebar-rifqi" style="background: #2c3e50;"> <div class="sidebar-header-rifqi">ADMIN CONTROL</div>
+        <div class="user-box-rifqi">
+            <img src="https://ui-avatars.com/api/?name=Admin+Rifqi&background=fbc02d&color=1d2671" alt="Admin">
+            <p>{{ session['nama_user_rifqi'] }}</p>
+        </div>
+        <div class="sidebar-menu-rifqi">
+            <a href="/admin" class="menu-link-rifqi active">Dashboard</a>
+            <a href="/admin/users" class="menu-link-rifqi">Manajemen User</a>
+            <a href="/admin/laporan" class="menu-link-rifqi">Laporan Sistem</a>
+            <a href="/logout" class="menu-link-rifqi" style="margin-top: 50px; color: #ff4d4d;">Logout</a>
+        </div>
+    </nav>
+
+    <main class="content-area-rifqi">
+        <header class="top-bar-rifqi">
+            <div>Panel Kendali Utama Admin</div>
+        </header>
+        <section class="stats-grid-rifqi">
+            <div class="stat-item-rifqi" style="border-bottom: 5px solid #ff4d4d;">
+                <h3>{{ total_user }}</h3>
+                <p>TOTAL PENGGUNA</p>
+            </div>
+            
+            <div class="stat-item-rifqi" style="border-bottom: 5px solid #3498db;">
+                <a href="/obat">Obat</a>
+                <h3>{{ total_obat }}</h3>
+            </div>
+        
+            <div class="stat-item-rifqi" style="border-bottom: 5px solid #2ecc71;">
+                <h3>{{ total_log }}</h3>
+                <p>AKTIVITAS HARI INI</p>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Apotek</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body class="auth-bg-rifqi">
+
+<div class="card-rifqi">
+    <h2 class="login-title-rifqi">Login Apotek</h2>
+
+    <form method="POST">
+        <input class="input-rifqi" type="text" name="username_rifqi" placeholder="Username" required>
+        <input class="input-rifqi" type="password" name="password_rifqi" placeholder="Password" required>
+
+        <button class="btn-rifqi" type="submit">Login</button>
+    </form>
+    <p style="text-align: center; margin-top: 15px; font-size: 14px;">
+        Belum punya akun? <a href="/register" style="color: #1d2671; font-weight: bold; text-decoration: none;">Daftar Akun</a>
+    </p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+    
+
+</body>
+</html>

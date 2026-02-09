@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Akun - Rifqi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+</head>
+<body class="auth-bg-rifqi">
+    <div class="card-rifqi">
+        <h2 class="login-title-rifqi">Daftar Akun</h2>
+        <form method="POST">
+            <input class="input-rifqi" name="nama_user_rifqi" placeholder="Nama Lengkap" required>
+            <input class="input-rifqi" name="username_rifqi" placeholder="Username" required>
+            <input class="input-rifqi" type="password" name="password_rifqi" placeholder="Password" required>
+            
+            <select class="input-rifqi" name="role_rifqi" id="role_rifqi" onchange="generateVerify()">
+                <option value="customer">Customer</option>
+                <option value="apoteker">Apoteker</option>
+                <option value="dokter">Dokter</option>
+                <option value="admin">Admin</option>
+            </select>
+    
+            <div id="verif_section" style="display:none;">
+                <input class="input-rifqi" name="kode_verifikasi_rifqi" placeholder="Masukkan Kode Verifikasi">
+                <p id="notif_kode" style="color: blue; font-weight: bold; font-size: 12px;"></p>
+            </div>
+    
+            <button class="btn-rifqi">Daftar Sekarang</button>
+            
+        </form>
+        <a href="/">Kembali</a>
+    </div>
+    
+    <script>
+    function generateVerify() {
+        let role = document.getElementById('role_rifqi').value;
+        let section = document.getElementById('verif_section');
+        let notif = document.getElementById('notif_kode');
+    
+        if (role !== 'customer') {
+            section.style.display = 'block';
+            // Ambil kode random dari Flask
+            fetch('/get_verification_code')
+                .then(response => response.json())
+                .then(data => {
+                    // Simulasi Notifikasi kepada pendaftar
+                    alert("NOTIFIKASI SISTEM: Kode Verifikasi Anda adalah " + data.code);
+                    notif.innerText = "Kode telah dikirim ke sistem. Silakan masukkan kode tersebut.";
+                });
+        } else {
+            section.style.display = 'none';
+        }
+    }
+    </script>
+</body>
+</html>

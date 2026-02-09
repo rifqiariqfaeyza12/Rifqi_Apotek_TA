@@ -1,0 +1,346 @@
+/* ================= RESET & BASE ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f7f6;
+    min-height: 100vh;
+    display: flex;
+    color: #333;
+}
+
+/* ================= GLOBAL RESET ================= */
+* {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ================= LOGIN & PROFILE BACKGROUND ================= */
+.auth-bg-rifqi {
+    background: linear-gradient(135deg, #1d2671 0%, #c33764 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* ================= CARD CONTAINER ================= */
+.card-rifqi {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= LOGIN ELEMENTS ================= */
+.login-title-rifqi { margin-bottom: 30px; color: #333; font-weight: 700; }
+
+.input-rifqi {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    display: block; /* Agar menumpuk ke bawah */
+}
+
+.btn-rifqi {
+    width: 100%;
+    padding: 12px;
+    background: #1d2671;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-rifqi:hover { background: #c33764; }
+
+/* ================= PROFILE ELEMENTS ================= */
+.profile-header-rifqi {
+    background: #fbc02d;
+    margin: -40px -40px 30px -40px;
+    padding: 40px 20px;
+    border-radius: 20px 20px 0 0;
+}
+
+.avatar-rifqi {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 5px solid white;
+    background: #1d2671;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2em;
+    margin: 0 auto 15px;
+}
+
+.info-row-rifqi {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+.info-row-rifqi label { color: #888; font-size: 0.9em; }
+.info-row-rifqi span { font-weight: 600; color: #333; }
+/* ================= DASHBOARD LAYOUT (Sidebar & Main) ================= */
+.main-wrapper-rifqi {
+    display: flex;
+    width: 100%;
+}
+
+/* --- SIDEBAR --- */
+.sidebar-rifqi {
+    width: 260px;
+    background: #1d2671;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+}
+
+.sidebar-header-rifqi {
+    padding: 25px;
+    font-size: 1.4em;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(0,0,0,0.2);
+    letter-spacing: 1px;
+}
+
+.user-box-rifqi {
+    padding: 30px 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.user-box-rifqi img {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    border: 3px solid #fbc02d;
+    transition: 0.3s;
+}
+
+.user-box-rifqi p {
+    margin-top: 15px;
+    font-weight: 600;
+    font-size: 1.1em;
+}
+
+.sidebar-menu-rifqi {
+    flex: 1;
+    padding: 20px 0;
+}
+
+.menu-link-rifqi {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.menu-link-rifqi:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fbc02d;
+    padding-left: 35px;
+}
+
+.menu-link-rifqi.active {
+    background: #fbc02d;
+    color: #1d2671;
+    font-weight: bold;
+}
+
+/* --- MAIN CONTENT --- */
+.content-area-rifqi {
+    flex: 1;
+    margin-left: 260px; /* Jarak agar tidak tertutup sidebar */
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar-rifqi {
+    background: #fbc02d; /* Warna Kuning sesuai Gambar TikTok */
+    padding: 18px 35px;
+    color: #1d2671;
+    font-weight: bold;
+    font-size: 1.1em;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* ================= STATS CARDS (Grid) ================= */
+.stats-grid-rifqi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    padding: 35px;
+}
+
+.stat-item-rifqi {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    text-align: center;
+    border-bottom: 5px solid #fbc02d;
+    transition: transform 0.3s;
+}
+
+.stat-item-rifqi:hover {
+    transform: translateY(-10px);
+}
+
+.stat-item-rifqi h3 {
+    font-size: 2.5em;
+    color: #1d2671;
+    margin-bottom: 5px;
+}
+
+.stat-item-rifqi p {
+    color: #777;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+/* ================= TABLES ================= */
+.table-container-rifqi {
+    padding: 0 35px 35px 35px;
+}
+
+.table-rifqi {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.table-rifqi th {
+    background: #1d2671;
+    color: white;
+    padding: 15px;
+    text-align: left;
+}
+
+.table-rifqi td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.table-rifqi tr:hover {
+    background: #f9f9f9;
+}
+
+/* ================= BUTTONS ================= */
+.btn-rifqi {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary-rifqi { background: #1d2671; color: white; }
+.btn-primary-rifqi:hover { background: #c33764; }
+
+.btn-logout-rifqi {
+    margin: 20px;
+    background: #ff4d4d;
+    color: white;
+    text-align: center;
+}
+
+/* Menyamakan ukuran input dan dropdown */
+.form-tambah-obat-rifqi {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.form-tambah-obat-rifqi input, 
+.form-tambah-obat-rifqi select {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+/* Lebar khusus untuk dropdown agar tidak kekecilan */
+.form-tambah-obat-rifqi select {
+    min-width: 150px;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.form-tambah-obat-rifqi input:focus, 
+.form-tambah-obat-rifqi select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+}
+
+/* Tombol tambah agar lebih estetik */
+.btn-tambah-rifqi {
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-tambah-rifqi:hover {
+    background: #219150;
+    transform: translateY(-2px);
+}
+
+/* Update di style_rifqi.css */
+.table-rifqi th:nth-child(2), 
+.table-rifqi td:nth-child(2) {
+    width: 150px; /* Memberikan ruang khusus untuk teks 'Alat Medis' */
+    text-align: left;
+    white-space: nowrap; /* Mencegah teks turun ke bawah */
+}
+
+.table-rifqi td {
+    padding: 12px 15px;
+    vertical-align: middle;
+}
