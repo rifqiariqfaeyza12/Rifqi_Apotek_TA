@@ -96,39 +96,31 @@ def register():
 
 # ================= 2. DASHBOARD ROUTES =================
 
-@app.route('/admin')
+@app.route('/admin') # atau /admin_dashboard sesuaikan endpointmu
 def admin_dashboard():
-    # Proteksi keamanan role
-    if 'role_rifqi' not in session or session['role_rifqi'] != 'admin':
-        return redirect(url_for('login'))
+    conn, cur = get_db()
+    
+    # HITUNG TOTAL PEMASUKAN DARI SEMUA TRANSAKSI
+    cur.execute("SELECT SUM(total_harga_rifqi) FROM transaksi_rifqi")
+    res_pemasukan = cur.fetchone()[0]
+    # Jika hasil NULL (belum ada transaksi), buat jadi 0 supaya tidak error Undefined
+    total_pemasukan = res_pemasukan if res_pemasukan else 0
 
-    # Gunakan fungsi get_db yang sudah kamu buat di bagian atas
-    conn, cursor = get_db()
+    # HITUNG STATISTIK LAINNYA
+    cur.execute("SELECT COUNT(*) FROM users_rifqi")
+    total_pengguna = cur.fetchone()[0]
 
-    try:
-        # 1. Hitung Total Pengguna
-        cursor.execute("SELECT COUNT(*) FROM users_rifqi")
-        total_pengguna = cursor.fetchone()[0]
+    cur.execute("SELECT COUNT(*) FROM obat_rifqi")
+    total_obat = cur.fetchone()[0]
 
-        # 2. Hitung Total Data Obat
-        cursor.execute("SELECT COUNT(*) FROM obat_rifqi")
-        total_obat = cursor.fetchone()[0]
+    cur.close()
+    conn.close()
 
-        # 3. Hitung Aktivitas Hari Ini (Transaksi berdasarkan tanggal hari ini)
-        cursor.execute("SELECT COUNT(*) FROM transaksi_rifqi WHERE tgl_transaksi_rifqi = CURDATE()")
-        aktivitas_hari_ini = cursor.fetchone()[0]
-    except Exception as e:
-        print(f"Error saat mengambil data dashboard: {e}")
-        total_pengguna = total_obat = aktivitas_hari_ini = 0
-    finally:
-        cursor.close()
-        conn.close()
-
-    # Mengirim data ke template HTML
+    # WAJIB: Kirim total_pemasukan ke HTML
     return render_template('dashboard_admin_rifqi.html', 
-                           total_user=total_pengguna, 
-                           total_obat=total_obat, 
-                           total_log=aktivitas_hari_ini)
+                           total_pemasukan=total_pemasukan, # <--- INI JANGAN SAMPAI TYPO
+                           total_pengguna=total_pengguna,
+                           total_obat=total_obat)
 
 @app.route('/apoteker')
 def apoteker():
@@ -156,76 +148,166 @@ def customer():
 # ================= 3. CRUD USERS (ADMIN) =================
 
 # ================= MANAJEMEN USER (ADMIN) =================
-@app.route('/admin/users')
-def users_manage():
+
+# --- 1. HALAMAN DAFTAR TRANSAKSI (Klik Pemasukan) ---
+@app.route('/admin/pemasukan')
+def list_pemasukan():
+    if session.get('role_rifqi') != 'admin': return redirect('/')
+    conn, cur = get_db()
+    query = """
+        SELECT t.id_transaksi_rifqi, u.nama_user_rifqi, o.nama_obat_rifqi, 
+               t.total_harga_rifqi, t.tanggal_transaksi_rifqi, t.metode_pembayaran_rifqi
+        FROM transaksi_rifqi t
+        JOIN users_rifqi u ON t.id_user_rifqi = u.id_user_rifqi
+        JOIN obat_rifqi o ON t.id_obat_rifqi = o.id_obat_rifqi
+        ORDER BY t.tanggal_transaksi_rifqi DESC
+    """
+    cur.execute(query)
+    data_pemasukan = cur.fetchall()
+    cur.close(); conn.close()
+    return render_template('pemasukan_rifqi.html', data=data_pemasukan)
+
+@app.route('/users_manage')
+def list_users():
     if session.get('role_rifqi') != 'admin': return redirect('/')
     conn, cur = get_db()
     cur.execute("SELECT id_user_rifqi, nama_user_rifqi, username_rifqi, role_rifqi FROM users_rifqi")
-    data = cur.fetchall()
-    cur.close()
-    conn.close()
-    return render_template('users_manage_rifqi.html', data=data)
+    data_users = cur.fetchall()
+    cur.close(); conn.close()
+    return render_template('users_rifqi.html', data_users=data_users)
 
-@app.route('/admin/users/hapus/<string:id_user>')
-def hapus_user(id_user):
-    if session.get('role_rifqi') == 'admin':
-        conn, cur = get_db()
-        try:
-            # Hapus data terkait di tabel lain dulu (Foreign Key)
-            cur.execute("DELETE FROM keranjang_rifqi WHERE id_user_rifqi=%s", (id_user,))
-            cur.execute("DELETE FROM rating_app_rifqi WHERE id_user_rifqi=%s", (id_user,))
-            cur.execute("DELETE FROM users_rifqi WHERE id_user_rifqi=%s", (id_user,))
-            conn.commit()
-            flash(f"User {id_user} berhasil dihapus!", "success")
-        except Exception as e:
-            flash(f"Gagal menghapus: {e}", "danger")
-        finally:
-            cur.close()
-            conn.close()
+@app.route('/admin/users/hapus/<id_user>')
+def admin_hapus_user(id_user):
+    if session.get('role_rifqi') != 'admin': return redirect('/')
+    conn, cur = get_db()
+    try:
+        # Hapus data transaksi/keranjang dulu agar tidak error Foreign Key
+        cur.execute("DELETE FROM transaksi_rifqi WHERE id_user_rifqi=%s", (id_user,))
+        cur.execute("DELETE FROM keranjang_rifqi WHERE id_user_rifqi=%s", (id_user,))
+        cur.execute("DELETE FROM rating_app_rifqi WHERE id_user_rifqi=%s", (id_user,))
+        cur.execute("DELETE FROM users_rifqi WHERE id_user_rifqi=%s", (id_user,))
+        conn.commit()
+        flash("User berhasil dihapus!", "warning")
+    except Exception as e:
+        flash(f"Gagal: {e}", "danger")
+    finally:
+        cur.close(); conn.close()
     return redirect('/admin/users')
+
+@app.route('/feedback')
+def list_feedback():
+    if session.get('role_rifqi') != 'admin': return redirect('/')
+    conn, cur = get_db()
+    cur.execute("""
+        SELECT r.skor_rifqi, r.ulasan_rifqi, u.nama_user_rifqi, r.tgl_rating_rifqi 
+        FROM rating_app_rifqi r 
+        JOIN users_rifqi u ON r.id_user_rifqi = u.id_user_rifqi
+        ORDER BY r.tgl_rating_rifqi DESC
+    """)
+    data_feedback = cur.fetchall()
+    cur.close(); conn.close()
+    return render_template('feedback_rifqi.html', data_feedback=data_feedback)
 
 # ================= CRUD OBAT (ADMIN & APOTEKER) =================
 @app.route('/obat')
 def obat():
-    if session.get('role_rifqi') not in ['admin', 'apoteker']: return redirect('/')
+    search = request.args.get('cari')
     conn, cur = get_db()
-    cur.execute("SELECT * FROM obat_rifqi")
+    if search:
+        cur.execute("SELECT * FROM obat_rifqi WHERE nama_obat_rifqi LIKE %s OR jenis_obat_rifqi LIKE %s", 
+                    ('%' + search + '%', '%' + search + '%'))
+    else:
+        cur.execute("SELECT * FROM obat_rifqi")
     data = cur.fetchall()
-    cur.close()
-    conn.close()
-    return render_template('obat_rifqi.html', data=data)
+    cur.close(); conn.close()
+    return render_template('obat_rifqi.html', data_obat=data) # Gunakan data_obat agar sinkron dengan HTML
 
 @app.route('/obat/tambah', methods=['POST'])
-def tambah_obat():
+def tambah_obat_rifqi():
     id_obt = generate_rifqi_id("OBT")
+    nama = request.form['nama']
+    jenis = request.form['jenis']
+    stok = request.form['stok']
+    harga = request.form['harga']
+    
     conn, cur = get_db()
-    cur.execute("INSERT INTO obat_rifqi VALUES (%s, %s, %s, %s, %s)",
-                (id_obt, request.form['nama'], request.form['jenis'], request.form['stok'], request.form['harga']))
-    conn.commit()
-    cur.close()
-    conn.close()
-    flash("Obat berhasil ditambah!", "success")
+    try:
+        cur.execute("INSERT INTO obat_rifqi (id_obat_rifqi, nama_obat_rifqi, jenis_obat_rifqi, stok_rifqi, harga_obat_rifqi) VALUES (%s, %s, %s, %s, %s)",
+                    (id_obt, nama, jenis, stok, harga))
+        conn.commit()
+        flash("Obat Berhasil Ditambah!", "success")
+    except Exception as e:
+        flash(f"Gagal: {e}", "danger")
+    finally:
+        cur.close(); conn.close()
     return redirect('/obat')
 
-@app.route('/obat/edit/<string:id_obat>', methods=['POST'])
-def edit_obat(id_obat):
+@app.route('/obat/edit/<id_obat>', methods=['POST'])
+def edit_obat_rifqi(id_obat):
+    nama = request.form['nama']
+    jenis = request.form['jenis']
+    stok = request.form['stok']
+    harga = request.form['harga']
+    
     conn, cur = get_db()
-    cur.execute("UPDATE obat_rifqi SET nama_obat_rifqi=%s, jenis_obat_rifqi=%s, stok_rifqi=%s, harga_rifqi=%s WHERE id_obat_rifqi=%s",
-                (request.form['nama'], request.form['jenis'], request.form['stok'], request.form['harga'], id_obat))
-    conn.commit()
-    cur.close()
-    conn.close()
-    flash("Data obat diperbarui!", "success")
+    try:
+        cur.execute("UPDATE obat_rifqi SET nama_obat_rifqi=%s, jenis_obat_rifqi=%s, stok_rifqi=%s, harga_obat_rifqi=%s WHERE id_obat_rifqi=%s",
+                    (nama, jenis, stok, harga, id_obat))
+        conn.commit()
+        flash("Data Berhasil Diperbarui!", "success")
+    except Exception as e:
+        flash(f"Gagal Update: {e}", "danger")
+    finally:
+        cur.close(); conn.close()
     return redirect('/obat')
 
-@app.route('/obat/hapus/<string:id_obat>')
-def hapus_obat(id_obat):
+@app.route('/obat/hapus/<id_obat>')
+def hapus_obat_rifqi(id_obat):
     conn, cur = get_db()
     cur.execute("DELETE FROM obat_rifqi WHERE id_obat_rifqi=%s", (id_obat,))
     conn.commit()
-    cur.close()
-    conn.close()
-    flash("Obat berhasil dihapus!", "warning")
+    cur.close(); conn.close()
+    flash("Obat Dihapus!", "warning")
+    return redirect('/obat')
+
+@app.route('/admin/jual_offline', methods=['POST'])
+def jual_offline():
+    id_obat = request.form.get('id_obat')
+    jumlah = int(request.form.get('jumlah', 1))
+    id_admin = session.get('id_user_rifqi') # Admin yang melayani
+    id_trx = generate_rifqi_id("TRX-OFF")
+    
+    conn, cur = get_db()
+    try:
+        # 1. Cek stok dan harga obat
+        cur.execute("SELECT harga_obat_rifqi, stok_rifqi, nama_obat_rifqi FROM obat_rifqi WHERE id_obat_rifqi=%s", (id_obat,))
+        obat = cur.fetchone()
+
+        if obat and obat[1] >= jumlah:
+            total_harga = obat[0] * jumlah
+            
+            # 2. Kurangi stok
+            cur.execute("UPDATE obat_rifqi SET stok_rifqi = stok_rifqi - %s WHERE id_obat_rifqi=%s", (jumlah, id_obat))
+            
+            # 3. Catat transaksi (Status langsung 'Selesai' karena offline/cash)
+            query = """
+                INSERT INTO transaksi_rifqi 
+                (id_transaksi_rifqi, id_user_rifqi, id_obat_rifqi, jumlah_obat_rifqi, total_harga_rifqi, tanggal_transaksi_rifqi, status_pesanan_rifqi, metode_pembayaran_rifqi)
+                VALUES (%s, %s, %s, %s, %s, NOW(), 'Selesai', 'Tunai/Cash')
+            """
+            cur.execute(query, (id_trx, id_admin, id_obat, jumlah, total_harga))
+            
+            conn.commit()
+            flash(f"Penjualan Offline Berhasil! {obat[2]} terjual.", "success")
+        else:
+            flash("Gagal: Stok tidak mencukupi atau obat tidak ditemukan!", "danger")
+            
+    except Exception as e:
+        conn.rollback()
+        flash(f"Error: {e}", "danger")
+    finally:
+        cur.close(); conn.close()
+        
     return redirect('/obat')
 
 # ================= MANAJEMEN RESEP (KHUSUS DOKTER) =================
@@ -287,46 +369,61 @@ def hapus_resep(id_resep):
     flash("Resep berhasil dihapus!", "warning")
     return redirect('/resep')
 
+# 1. Update Route Dashboard Customer
 @app.route('/obat_customer')
 def obat_customer():
     id_user = session.get('id_user_rifqi')
-    if not id_user: 
-        return redirect('/')
+    conn, cur = get_db()
+    
+    # HITUNG TOTAL KERANJANG
+    cur.execute("SELECT SUM(jumlah_rifqi) FROM keranjang_rifqi WHERE id_user_rifqi = %s", (id_user,))
+    res_k = cur.fetchone()[0]
+    total_keranjang = res_k if res_k else 0 # Jika None, ubah jadi 0
 
-    keyword = request.args.get('cari', '')
-    conn, cursor = get_db()
+    # HITUNG TOTAL TRANSAKSI
+    cur.execute("SELECT COUNT(*) FROM transaksi_rifqi WHERE id_user_rifqi = %s", (id_user,))
+    total_transaksi = cur.fetchone()[0]
 
-    # Mengambil kolom secara spesifik agar tidak salah urutan/indeks
-    if keyword:
-        # Mencari berdasarkan inisial nama ATAU jenis obat
-        query = """
-            SELECT id_obat_rifqi, nama_obat_rifqi, jenis_obat_rifqi, stok_rifqi, harga_obat_rifqi 
-            FROM obat_rifqi 
-            WHERE nama_obat_rifqi LIKE %s 
-            OR jenis_obat_rifqi LIKE %s
-        """
-        val = ('%' + keyword + '%', '%' + keyword + '%')
-        cursor.execute(query, val)
-    else:
-        # Menampilkan semua data jika tidak ada pencarian
-        cursor.execute("SELECT id_obat_rifqi, nama_obat_rifqi, jenis_obat_rifqi, stok_rifqi, harga_obat_rifqi FROM obat_rifqi")
+    # AMBIL DATA OBAT
+    cur.execute("SELECT * FROM obat_rifqi")
+    data_obat = cur.fetchall()
     
-    data_obat = cursor.fetchall()
+    # CEK RATING
+    cur.execute("SELECT COUNT(*) FROM rating_app_rifqi WHERE id_user_rifqi = %s", (id_user,))
+    sudah_rating = cur.fetchone()[0] > 0
+
+    cur.close(); conn.close()
     
-    # --- Statistik ---
-    cursor.execute("SELECT SUM(jumlah_rifqi) FROM keranjang_rifqi WHERE id_user_rifqi = %s", (id_user,))
-    total_keranjang = cursor.fetchone()[0] or 0
-    
-    cursor.execute("SELECT COUNT(*) FROM transaksi_rifqi WHERE id_user_rifqi = %s", (id_user,))
-    total_transaksi = cursor.fetchone()[0] or 0
-    
-    cursor.close()
-    conn.close()
-    
+    # WAJIB: Masukkan variabel ke dalam render_template
     return render_template('dashboard_customer_rifqi.html', 
                            data_obat=data_obat, 
                            total_keranjang=total_keranjang, 
-                           total_transaksi=total_transaksi)
+                           total_transaksi=total_transaksi,
+                           sudah_rating=sudah_rating)
+
+# 2. Tambahkan Route Kirim Rating
+@app.route('/kirim_rating', methods=['POST'])
+def kirim_rating():
+    id_user = session.get('id_user_rifqi')
+    bintang = request.form.get('bintang')
+    ulasan = request.form.get('ulasan')
+    
+    conn, cur = get_db()
+    try:
+        # Simpan rating (Pastikan tabel rating_rifqi sudah ada di database)
+        cur.execute("""
+            INSERT INTO rating_app_rifqi (id_user_rifqi, bintang_rifqi, ulasan_rifqi, tanggal_rifqi)
+            VALUES (%s, %s, %s, NOW())
+        """, (id_user, bintang, ulasan))
+        conn.commit()
+        flash("Ulasan berhasil dikirim!", "success")
+    except Exception as e:
+        conn.rollback()
+        flash("Gagal mengirim ulasan.", "danger")
+    finally:
+        cur.close(); conn.close()
+        
+    return redirect('/obat_customer')
 # ================= RESEP SAYA (KHUSUS CUSTOMER) =================
 
 @app.route('/customer/resep')
@@ -465,50 +562,69 @@ def kosongkan_keranjang():
     return redirect('/keranjang')
 
 @app.route('/proses_checkout', methods=['POST'])
-def proses_beli():
+def proses_checkout():
     id_user = session.get('id_user_rifqi')
+    if not id_user:
+        return redirect('/')
+
+    # Ambil data dari form modal
     id_obat = request.form.get('id_obat')
-    jumlah = request.form.get('jumlah')
+    jumlah_raw = request.form.get('jumlah')
     alamat = request.form.get('alamat')
     metode = request.form.get('metode_bayar')
 
-    if not id_user: return redirect(url_for('login'))
+    # Validasi input awal
+    if not id_obat or not jumlah_raw or not alamat:
+        flash("Data pesanan tidak lengkap!", "warning")
+        return redirect('/obat_customer')
 
-    id_trx = generate_rifqi_id("TRX")
-    conn, cursor = get_db()
+    conn, cur = get_db()
     try:
-        # PERBAIKAN DI SINI: Ganti harga_rifqi menjadi harga_obat_rifqi
-        cursor.execute("SELECT harga_obat_rifqi FROM obat_rifqi WHERE id_obat_rifqi = %s", (id_obat,))
-        result = cursor.fetchone()
+        jumlah = int(jumlah_raw)
         
-        if result:
-            harga_satuan = result[0]
-            total_harga = float(harga_satuan) * int(jumlah)
+        # 1. Cek stok dan harga
+        cur.execute("SELECT harga_obat_rifqi, stok_rifqi FROM obat_rifqi WHERE id_obat_rifqi = %s", (id_obat,))
+        obat = cur.fetchone()
+        
+        if not obat:
+            flash("Obat tidak ditemukan!", "danger")
+            return redirect('/obat_customer') # Harus ada return di sini
+            
+        if obat[1] < jumlah:
+            flash(f"Stok tidak mencukupi! Sisa stok: {obat[1]}", "danger")
+            return redirect('/obat_customer') # Harus ada return di sini
 
-            # Pastikan nama kolom tanggal & harga sesuai (tanggal_transaksi_rifqi)
-            query = """
-                INSERT INTO transaksi_rifqi 
-                (id_transaksi_rifqi, id_user_rifqi, id_obat_rifqi, jumlah_obat_rifqi, total_harga_rifqi, tanggal_transaksi_rifqi, alamat_pengiriman_rifqi, metode_pembayaran_rifqi, status_pesanan_rifqi)
-                VALUES (%s, %s, %s, %s, %s, NOW(), %s, %s, 'Diproses')
-            """
-            cursor.execute(query, (id_trx, id_user, id_obat, jumlah, total_harga, alamat, metode))
-            
-            # Potong stok
-            cursor.execute("UPDATE obat_rifqi SET stok_rifqi = stok_rifqi - %s WHERE id_obat_rifqi = %s", (jumlah, id_obat))
-            
-            conn.commit()
-            return f"<script>alert('Pembelian Berhasil!'); window.location.href='/obat_customer';</script>"
-        else:
-            return "Obat tidak ditemukan!"
+        total_harga = obat[0] * jumlah
+        id_transaksi = generate_rifqi_id("TRX") # Pastikan fungsi ini ada
+
+        # 2. Simpan ke tabel transaksi
+        cur.execute("""
+            INSERT INTO transaksi_rifqi 
+            (id_transaksi_rifqi, id_user_rifqi, id_obat_rifqi, jumlah_obat_rifqi, 
+             total_harga_rifqi, tanggal_transaksi_rifqi, alamat_pengiriman_rifqi, 
+             metode_pembayaran_rifqi, status_pesanan_rifqi)
+            VALUES (%s, %s, %s, %s, %s, NOW(), %s, %s, 'Diproses')
+        """, (id_transaksi, id_user, id_obat, jumlah, total_harga, alamat, metode))
+
+        # 3. Potong stok
+        cur.execute("UPDATE obat_rifqi SET stok_rifqi = stok_rifqi - %s WHERE id_obat_rifqi = %s", (jumlah, id_obat))
+        
+        conn.commit()
+        flash("Pesanan langsung berhasil dibuat!", "success")
+        return redirect('/riwayat_transaksi') # Berhasil: return ke riwayat
 
     except Exception as e:
-        conn.rollback()
-        print(f"Error: {e}")
-        return f"Terjadi kesalahan: {e}"
+        if conn:
+            conn.rollback()
+        print(f"Error proses_checkout: {e}")
+        flash("Gagal memproses pesanan. Silakan coba lagi.", "danger")
+        return redirect('/obat_customer') # Jika error: return ke dashboard
+        
     finally:
-        cursor.close()
-        conn.close()
-
+        if cur:
+            cur.close()
+        if conn:
+            conn.close()
 # ================= FITUR KERANJANG & CHECKOUT (VERSI TERBARU) =================
 
 @app.route('/keranjang')
@@ -544,14 +660,18 @@ def keranjang():
     
     return render_template('keranjang_rifqi.html', items=isi_keranjang, total=total_bayar)
 
+# --- UPDATE: Checkout Keranjang (Otomatis Hapus Keranjang) ---
 @app.route('/checkout_keranjang', methods=['POST'])
 def checkout_keranjang():
     id_user = session.get('id_user_rifqi')
     if not id_user: return redirect('/')
 
+    # Mengambil data dari form HTML tadi
+    alamat = request.form.get('alamat_rifqi')
+    metode = request.form.get('metode_rifqi')
+
     conn, cur = get_db()
     try:
-        # 1. Ambil data keranjang
         cur.execute("""
             SELECT k.id_obat_rifqi, k.jumlah_rifqi, o.harga_obat_rifqi 
             FROM keranjang_rifqi k
@@ -561,40 +681,34 @@ def checkout_keranjang():
         items = cur.fetchall()
 
         if not items:
-            flash("Keranjang kosong!", "warning")
             return redirect('/keranjang')
 
-        # 2. Proses pemindahan data ke tabel transaksi
         for item in items:
-            id_obat = item[0]
-            qty = item[1]
-            harga = item[2]
+            id_obat, qty, harga = item
             total = qty * harga
-            id_transaksi = generate_rifqi_id("TRX") # Menggunakan helper ID unik kamu
+            id_transaksi = generate_rifqi_id("TRX")
 
-            # Simpan ke tabel transaksi_rifqi
             cur.execute("""
                 INSERT INTO transaksi_rifqi 
-                (id_transaksi_rifqi, id_user_rifqi, id_obat_rifqi, jumlah_obat_rifqi, total_harga_rifqi, tanggal_transaksi_rifqi, status_pesanan_rifqi)
-                VALUES (%s, %s, %s, %s, %s, NOW(), 'Diproses')
-            """, (id_transaksi, id_user, id_obat, qty, total))
+                (id_transaksi_rifqi, id_user_rifqi, id_obat_rifqi, jumlah_obat_rifqi, 
+                 total_harga_rifqi, tanggal_transaksi_rifqi, alamat_pengiriman_rifqi, 
+                 metode_pembayaran_rifqi, status_pesanan_rifqi)
+                VALUES (%s, %s, %s, %s, %s, NOW(), %s, %s, 'Diproses')
+            """, (id_transaksi, id_user, id_obat, qty, total, alamat, metode))
 
-            # 3. Potong Stok Obat secara otomatis
             cur.execute("UPDATE obat_rifqi SET stok_rifqi = stok_rifqi - %s WHERE id_obat_rifqi = %s", (qty, id_obat))
 
-        
+        # Hapus keranjang
+        cur.execute("DELETE FROM keranjang_rifqi WHERE id_user_rifqi = %s", (id_user,))
         conn.commit()
-        # Redirect ke halaman sukses (Halaman baru yang kita buat)
         return redirect(url_for('checkout_success'))
 
     except Exception as e:
         conn.rollback()
-        print(f"Error Detail: {e}")
-        flash(f"Gagal Checkout: {e}", "danger")
+        flash(f"Error: {e}")
         return redirect('/keranjang')
     finally:
-        cur.close()
-        conn.close()
+        cur.close(); conn.close()
 
 # ROUTE BARU: Halaman tampilan sukses setelah checkout
 @app.route('/checkout_success')
@@ -687,6 +801,33 @@ def profil():
     conn.close()
     
     return render_template('profil_rifqi.html', user_data=user_data)
+
+@app.route('/api/chart-data')
+def chart_data():
+    conn, cur = get_db()
+    # Query untuk mengelompokkan total harga per bulan
+    # %Y-%m untuk format 2026-02, %b untuk nama bulan singkat (Jan, Feb, dst)
+    query = """
+        SELECT DATE_FORMAT(tanggal_transaksi_rifqi, '%Y-%m') as bulan_id, 
+               DATE_FORMAT(tanggal_transaksi_rifqi, '%b %Y') as nama_bulan,
+               SUM(total_harga_rifqi) 
+        FROM transaksi_rifqi 
+        GROUP BY bulan_id 
+        ORDER BY bulan_id ASC 
+        LIMIT 12
+    """
+    cur.execute(query)
+    rows = cur.fetchall()
+    cur.close(); conn.close()
+
+    # Jika data kosong, tampilkan placeholder
+    if not rows:
+        return {"labels": ["Belum ada data"], "values": [0]}
+
+    labels = [row[1] for row in rows]  # Mengambil 'Feb 2026'
+    values = [float(row[2]) for row in rows] # Mengambil total uang
+
+    return {"labels": labels, "values": values}
 
 # ================= 6. LOGOUT =================
 

@@ -7,17 +7,30 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
     <style>
-        body { background-color: #f8f9fa; }
-        .sidebar { height: 100vh; background: #1a237e; color: white; position: fixed; width: 250px; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { height: 100vh; background: #1a237e; color: white; position: fixed; width: 250px; z-index: 1000; }
         .main-content { margin-left: 250px; padding: 20px; }
         .nav-link { color: white; transition: 0.3s; }
         .nav-link:hover, .nav-link.active { background: #ffc107; color: black; font-weight: bold; border-radius: 5px; }
-        .card-custom { border: none; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background: white; }
+        .card-custom { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); background: white; transition: 0.3s; }
+        .card-custom:hover { transform: translateY(-5px); }
         .bg-custom-yellow { background-color: #ffc107; color: black; font-weight: bold; }
         .profile-circle { 
             width: 60px; height: 60px; background-color: #ffc107; 
             border-radius: 50%; display: inline-block; line-height: 60px; 
             color: #1a237e; font-weight: bold; font-size: 20px; cursor: pointer;
+        }
+
+        /* Styling Bintang Rating */
+        .rating-wrapper { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
+        .rating-wrapper input { display: none; }
+        .rating-wrapper label {
+            cursor: pointer; width: 35px; height: 35px;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ccc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'%3E%3C/polygon%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: center; background-size: contain; transition: .3s;
+        }
+        .rating-wrapper input:checked ~ label, .rating-wrapper label:hover, .rating-wrapper label:hover ~ label {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23ffc107' stroke='%23ffc107' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'%3E%3C/polygon%3E%3C/svg%3E");
         }
     </style>
 </head>
@@ -34,31 +47,31 @@
     <ul class="nav nav-pills flex-column mb-auto">
         <li><a href="/obat_customer" class="nav-link active mb-2"><i class="fas fa-home me-2"></i> Dashboard</a></li>
         <li><a href="/keranjang" class="nav-link mb-2"><i class="fas fa-shopping-cart me-2"></i> Keranjang ({{ total_keranjang }})</a></li>
-        <li><a href="/customer/resep" class="nav-link mb-2"><i class="fas fa-history me-2"></i> Resep Saya</a></li>
+        <li><a href="/customer/resep" class="nav-link mb-2"><i class="fas fa-file-medical me-2"></i> Resep Saya</a></li>
         <li><a href="/riwayat_transaksi" class="nav-link mb-2"><i class="fas fa-history me-2"></i> Riwayat Belanja</a></li>
     </ul>
 </div>
 
 <div class="main-content">
     <div class="bg-custom-yellow p-3 rounded mb-4 shadow-sm d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Selamat Datang {{ session['nama_user_rifqi'] }}</h5>
+        <h5 class="mb-0">Selamat Datang, {{ session['nama_user_rifqi'] }}!</h5>
         <i class="fas fa-hand-holding-medical fa-lg"></i>
     </div>
 
     <div class="row text-center mb-4">
-        <div class="col-md-4">
+        <div class="col-md-4 mb-2">
             <div class="card card-custom p-3 border-start border-primary border-4">
                 <p class="text-muted small mb-1">Obat Tersedia</p>
                 <h2 class="fw-bold text-primary"><i class="fas fa-pills me-2"></i>{{ data_obat|length }}</h2>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 mb-2">
             <div class="card card-custom p-3 border-start border-success border-4">
                 <p class="text-muted small mb-1">Isi Keranjang</p>
                 <h2 class="fw-bold text-success"><i class="fas fa-shopping-basket me-2"></i>{{ total_keranjang }}</h2>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 mb-2">
             <div class="card card-custom p-3 border-start border-warning border-4">
                 <p class="text-muted small mb-1">Total Transaksi</p>
                 <h2 class="fw-bold text-warning"><i class="fas fa-receipt me-2"></i>{{ total_transaksi }}</h2>
@@ -72,67 +85,118 @@
                 <div class="input-group shadow-sm">
                     <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
                     <input type="text" name="cari" class="form-control border-start-0" 
-                           placeholder="Cetik inisial nama atau jenis (Tablet, Salep...)" 
+                           placeholder="Cari nama atau jenis obat..." 
                            value="{{ request.args.get('cari', '') }}">
                 </div>
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-grow-1 fw-bold">Cari</button>
                 {% if request.args.get('cari') %}
-                <a href="/obat_customer" class="btn btn-danger" title="Reset Pencarian">
-                    <p>Reset</p>
-                    <i class="fas fa-sync-alt"></i>
-                </a>
+                <a href="/obat_customer" class="btn btn-danger"><i class="fas fa-sync-alt"></i>Reset</a>
                 {% endif %}
             </div>
         </form>
     </div>
 
-    <div class="card card-custom overflow-hidden">
-        <div class="card-header bg-dark text-white p-3">
-            <h6 class="mb-0"><i class="fas fa-list me-2"></i> Katalog Obat Apotek</h6>
+    <h5 class="fw-bold mb-3"><i class="fas fa-th-large me-2"></i>Katalog Obat Apotek</h5>
+    <div class="row">
+        {% for obat in data_obat %}
+        <div class="col-md-3 mb-4">
+            <div class="card card-custom h-100 shadow-sm border-0">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="mb-3 mt-2">
+                        <i class="fas fa-pills fa-4x text-primary opacity-25"></i>
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ obat[1] }}</h5>
+                    <span class="badge bg-info text-dark mb-2 mx-auto" style="width: fit-content;">{{ obat[2] }}</span>
+                    <p class="text-muted small mb-2">Stok: <strong>{{ obat[3] }} unit</strong></p>
+                    <h5 class="text-primary fw-bold mb-3">Rp{{ "{:,.0f}".format(obat[4]) }}</h5>
+                    
+                    <div class="mt-auto d-grid gap-2">
+                        <button class="btn btn-success btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalBeli{{ obat[0] }}">
+                            <i class="fas fa-shopping-bag me-1"></i> Pesan
+                        </button>
+                        <form action="/tambah_keranjang" method="POST">
+                            <input type="hidden" name="id_obat" value="{{ obat[0] }}">
+                            <button type="submit" class="btn btn-outline-warning btn-sm w-100 fw-bold">
+                                <i class="fas fa-cart-plus me-1"></i> + Keranjang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-        <table class="table table-hover mb-0 align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th class="ps-3">Nama Obat</th>
-                    <th>Jenis</th>
-                    <th>Stok</th>
-                    <th>Harga</th>
-                    <th class="text-center">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for obat in data_obat %}
-                <tr>
-                    <td class="ps-3"><strong>{{ obat[1] }}</strong></td>
-                    <td><span class="badge bg-info text-dark">{{ obat[2] }}</span></td>
-                    <td>{{ obat[3] }} unit</td>
-                    <td class="text-primary fw-bold">Rp{{ "{:,.0f}".format(obat[4]) }}</td>
-                    <td class="text-center">
-                        <div class="btn-group">
-                            <button class="btn btn-success btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalBeli{{ obat[0] }}">Pesan</button>
-                            <form action="/tambah_keranjang" method="POST" class="d-inline">
-                                <input type="hidden" name="id_obat" value="{{ obat[0] }}">
-                                <button type="submit" class="btn btn-warning btn-sm ms-1 text-white shadow-sm">
-                                    <p>Keranjang 🛒</p>
-                                    <i class="fas fa-cart-plus"></i>
-                                </button>
-                            </form>
+
+        <div class="modal fade" id="modalBeli{{ obat[0] }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius: 15px;">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">Beli Langsung: {{ obat[1] }}</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form action="/proses_checkout" method="POST">
+                        <div class="modal-body text-start">
+                            <input type="hidden" name="id_obat" value="{{ obat[0] }}">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Jumlah Beli</label>
+                                <input type="number" name="jumlah" class="form-control" min="1" max="{{ obat[3] }}" value="1" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Alamat Pengiriman</label>
+                                <textarea name="alamat" class="form-control" rows="3" placeholder="Alamat lengkap..." required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Metode Pembayaran</label>
+                                <select name="metode_bayar" class="form-select">
+                                    <option value="COD">Bayar di Tempat (COD)</option>
+                                    <option value="Transfer Bank">Transfer Bank</option>
+                                </select>
+                            </div>
                         </div>
-                    </td>
-                </tr>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-success px-4 fw-bold">Konfirmasi Pesanan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card card-custom p-4 mt-4 mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h4 class="fw-bold mb-1">Bagaimana pengalaman Anda?</h4>
+                <p class="text-muted">Masukan Anda sangat berarti bagi pelayanan Apotek Rifqi.</p>
+            </div>
+            <div class="col-md-6 text-end">
+                {% if sudah_rating %}
+                    <div class="text-center p-3 bg-light rounded-pill border">
+                        <span class="text-success fw-bold"><i class="fas fa-check-circle me-2"></i> Anda sudah memberikan ulasan. Terima kasih!</span>
+                    </div>
                 {% else %}
-                <tr>
-                    <td colspan="5" class="text-center py-5">
-                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                        <p class="text-muted">Oops! Obat atau jenis "<strong>{{ request.args.get('cari') }}</strong>" tidak ditemukan.</p>
-                        <a href="/obat_customer" class="btn btn-outline-primary btn-sm">Lihat Semua Obat</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                    <form action="/kirim_rating" method="POST">
+                        <div class="d-flex flex-column gap-3">
+                            <div class="rating-wrapper">
+                                <input type="radio" id="star5" name="bintang" value="5" required/><label for="star5" title="Sempurna"></label>
+                                <input type="radio" id="star4" name="bintang" value="4"/><label for="star4" title="Bagus"></label>
+                                <input type="radio" id="star3" name="bintang" value="3"/><label for="star3" title="Cukup"></label>
+                                <input type="radio" id="star2" name="bintang" value="2"/><label for="star2" title="Kurang"></label>
+                                <input type="radio" id="star1" name="bintang" value="1"/><label for="star1" title="Buruk"></label>
+                                <span class="me-3 fw-bold my-auto text-muted">Beri Rating:</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" name="ulasan" class="form-control rounded-pill-start" placeholder="Tulis ulasan singkat..." required>
+                                <button class="btn btn-warning rounded-pill-end px-4 fw-bold shadow-sm" type="submit">
+                                    Kirim <i class="fas fa-paper-plane ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
     </div>
 </div>
 

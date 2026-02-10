@@ -1,60 +1,108 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Data Obat - Rifqi</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style_rifqi.css') }}">
+    <title>Kelola Obat - Apotek Rifqi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --rifqi-blue: #1d2671; --rifqi-pink: #c33764; --rifqi-yellow: #f1c40f; }
+        body { background: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .top-nav { background: var(--rifqi-yellow); padding: 15px; font-weight: bold; border-bottom: 4px solid var(--rifqi-blue); }
+        .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .table thead { background: linear-gradient(90deg, var(--rifqi-blue), var(--rifqi-pink)); color: white; }
+    </style>
 </head>
-<body style="display: block;">
-    <div class="navbar-rifqi">
-        <a href="/admin" class="btn btn-sm btn-outline-light">Kembali</a>
+<body>
+
+<div class="top-nav text-center mb-4">
+    <i class="fas fa-pills me-2"></i> DATA MASTER OBAT & KASIR OFFLINE - RIFQI
+</div>
+
+<div class="container">
+    <div class="d-flex justify-content-between mb-3">
+        <a href="/admin" class="btn btn-secondary"><i class="fas fa-home"></i> Dashboard</a>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalTambah"><i class="fas fa-plus"></i> Tambah Obat</button>
     </div>
-    <div class="search-container-rifqi" style="margin-bottom: 20px; display: flex; justify-content: flex-end;">
-        <form action="/obat" method="GET" style="display: flex; gap: 5px;">
-            <input type="text" name="search" placeholder="Cari nama atau jenis obat..." 
-                   style="padding: 10px; border-radius: 5px; border: 1px solid #ddd; width: 250px;">
-            <button type="submit" class="btn-tambah-rifqi" style="background: #3498db;">Cari</button>
-            <a href="/obat" class="btn-tambah-rifqi" style="background: #95a5a6; text-decoration: none; padding: 10px 15px;">Reset</a>
-        </form>
-    </div>
-    <div class="form-tambah-obat-rifqi">
-        <form action="/obat/tambah" method="POST" style="display: flex; gap: 10px; width: 100%;">
-            <input type="text" name="nama" placeholder="Nama Obat" required style="flex: 2;">
-            
-            <select name="jenis" required>
-                <option value="" disabled selected>Pilih Jenis</option>
-                <option value="Tablet">Tablet</option>
-                <option value="Sirup">Sirup</option>
-                <option value="Kapsul">Kapsul</option>
-                <option value="Salep">Salep</option>
-            </select>
-    
-            <input type="number" name="stok" placeholder="Stok" required style="flex: 1;">
-            <input type="number" name="harga" placeholder="Harga" required style="flex: 1;">
-            
-            <button type="submit" class="btn-tambah-rifqi">Tambah Obat</button>
-        </form>
-    </div>
-    <a href="/admin">Kembali</a>
-        <table class="table-rifqi mt-4">
+
+    <div class="card card-custom p-3">
+        <table class="table table-hover">
             <thead>
                 <tr>
-                    <th>Nama</th><th>Jenis</th><th>Stok</th><th>Harga</th><th>Aksi</th>
+                    <th>Nama Obat</th>
+                    <th>Stok</th>
+                    <th>Harga</th>
+                    <th class="text-center">Aksi Penjualan & Edit</th>
                 </tr>
             </thead>
             <tbody>
-                {% for o in data %}
+                {% for o in data_obat %}
                 <tr>
-                    <td><b>{{ o[1] }}</b></td>
-                    <td>{{ o[2] }}</td>
-                    <td>{{ o[3] }} Stock</td>
-                    <td>Rp {{ "{:,.0f}".format(o[4]) }}</td>
-                    <td><a href="/obat/hapus/{{ o[0] }}" class="btn btn-sm btn-danger">Hapus</a></td>
+                    <td><strong>{{ o[1] }}</strong><br><small class="text-muted">{{ o[2] }}</small></td>
+                    <td><span class="badge {{ 'bg-danger' if o[3]|int < 10 else 'bg-success' }}">{{ o[3] }} Unit</span></td>
+                    <td class="text-primary fw-bold">Rp {{ "{:,.0f}".format(o[4]) }}</td>
+                    <td class="text-center">
+                        <button class="btn btn-primary btn-sm" onclick="openOffline('{{o[0]}}', '{{o[1]}}', '{{o[4]}}')">
+                            <i class="fas fa-cash-register"></i> Jual
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="openEdit('{{o[0]}}', '{{o[1]}}', '{{o[2]}}', '{{o[3]}}', '{{o[4]}}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <a href="/obat/hapus/{{ o[0] }}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus?')"><i class="fas fa-trash"></i></a>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+</div>
+
+<div class="modal fade" id="modalEdit" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="formEdit" method="POST" class="modal-content">
+            <div class="modal-header bg-warning"><h5>Edit Obat</h5></div>
+            <div class="modal-body">
+                <div class="mb-3"><label>Nama</label><input type="text" id="e_nama" name="nama" class="form-control" required></div>
+                <div class="row">
+                    <div class="col-6 mb-3"><label>Stok</label><input type="number" id="e_stok" name="stok" class="form-control"></div>
+                    <div class="col-6 mb-3"><label>Harga</label><input type="number" id="e_harga" name="harga" class="form-control"></div>
+                </div>
+                <input type="hidden" name="jenis" id="e_jenis">
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-warning">Update Data</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="modalOffline" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="/admin/jual_offline" method="POST" class="modal-content">
+            <div class="modal-header bg-primary text-white"><h5>Penjualan Kasir</h5></div>
+            <div class="modal-body">
+                <input type="hidden" name="id_obat" id="off_id">
+                <p>Membeli: <b id="off_nama"></b></p>
+                <div class="mb-3"><label>Jumlah Beli</label><input type="number" name="jumlah" class="form-control" value="1" min="1"></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-primary w-100">Bayar Sekarang (Cash)</button></div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function openEdit(id, nama, jenis, stok, harga) {
+        document.getElementById('e_nama').value = nama;
+        document.getElementById('e_stok').value = stok;
+        document.getElementById('e_harga').value = harga;
+        document.getElementById('e_jenis').value = jenis;
+        document.getElementById('formEdit').action = "/obat/edit/" + id;
+        new bootstrap.Modal(document.getElementById('modalEdit')).show();
+    }
+    function openOffline(id, nama, harga) {
+        document.getElementById('off_id').value = id;
+        document.getElementById('off_nama').innerText = nama;
+        new bootstrap.Modal(document.getElementById('modalOffline')).show();
+    }
+</script>
 </body>
 </html>

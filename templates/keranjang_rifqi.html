@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Keranjang Belanja - Apotek Rifqi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css">
     <style>
         :root { --blue: #1a237e; --gold: #ffc107; --light: #f4f7f6; }
         body { font: 14px 'Segoe UI', sans-serif; background: var(--light); padding: 20px; }
@@ -13,16 +14,25 @@
         .checkout-box { margin-top: 30px; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #ddd; }
         .form-g { margin-bottom: 15px; }
         .form-g label { display: block; margin-bottom: 5px; font-weight: bold; }
-        .form-g textarea, .form-g select { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
-        .btn-checkout { background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; }
+        .form-g textarea, .form-g select { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-family: inherit; }
+        .btn { padding: 10px 20px; border-radius: 5px; text-decoration: none; display: inline-block; cursor: pointer; border: none; font-weight: bold; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-outline-danger { border: 1px solid #dc3545; color: #dc3545; background: transparent; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .text-end { text-align: right; }
+        .mt-4 { margin-top: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
         <h2>🛒 Keranjang Belanja Anda</h2>
+        
         <a href="/kosongkan_keranjang" class="btn btn-outline-danger btn-sm" onclick="return confirm('Kosongkan semua keranjang?')">🗑️ Kosongkan Keranjang</a>
+
         <table>
-            <thead><tr><th>Nama Obat</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr></thead>
+            <thead>
+                <tr><th>Nama Obat</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr>
+            </thead>
             <tbody>
                 {% for item in items %}
                 <tr>
@@ -35,36 +45,41 @@
             </tbody>
         </table>
 
-        <div style="text-align: right; font-size: 20px; font-weight: bold; margin-top: 15px; color: var(--blue);">
-            Total: Rp{{ "{:,.0f}".format(total) }}
-        </div>
-
         {% if items %}
         <div class="checkout-box">
             <h3>Lengkapi Data Pembayaran</h3>
-            <form action="/proses_checkout" method="POST">
-                <div class="form-g"><label>Alamat Pengiriman:</label><textarea name="alamat" placeholder="Alamat lengkap tujuan..." required></textarea></div>
-                <div class="form-g"><label>Metode Pembayaran:</label>
-                    <select name="metode_bayar" required>
+            <form action="{{ url_for('checkout_keranjang') }}" method="POST">
+                <div class="form-g">
+                    <label>Alamat Pengiriman:</label>
+                    <textarea name="alamat_rifqi" placeholder="Alamat lengkap tujuan..." required></textarea>
+                </div>
+                <div class="form-g">
+                    <label>Metode Pembayaran:</label>
+                    <select name="metode_rifqi" required>
+                        <option value="" disabled selected>Pilih Metode...</option>
                         <option value="COD">COD (Bayar di Tempat)</option>
-                        <option value="Transfer">Transfer Bank</option>
+                        <option value="Transfer Bank">Transfer Bank</option>
+                        <option value="E-Wallet">E-Wallet (OVO/Dana/Gopay)</option>
                     </select>
                 </div>
-            </form>
-            <form action="{{ url_for('checkout_keranjang') }}" method="POST">
+
                 <div class="text-end mt-4">
-                    <h3>Total: Rp{{ "{:,.0f}".format(total) }}</h3>
+                    <h3 style="color: var(--blue);">Total Belanja: Rp{{ "{:,.0f}".format(total) }}</h3>
                     <a href="/obat_customer" class="btn btn-secondary">Tambah Obat Lagi</a>
                     
-                    <button type="submit" class="btn btn-success btn-lg">
+                    <button type="submit" class="btn btn-success">
                         <i class="fas fa-shopping-cart"></i> Checkout Sekarang
                     </button>
                 </div>
             </form>
         </div>
         {% else %}
-        <p style="text-align: center; color: gray;">Keranjang Anda masih kosong.</p>
+        <div style="text-align: center; padding: 40px;">
+            <i class="fas fa-shopping-basket fa-3x" style="color: #ccc;"></i>
+            <p style="color: gray; margin-top: 10px;">Keranjang Anda masih kosong.</p>
+        </div>
         {% endif %}
+        
         <a href="/obat_customer" style="display:block; text-align:center; margin-top:15px; color:var(--blue); text-decoration:none;">⬅ Kembali Belanja</a>
     </div>
 </body>
